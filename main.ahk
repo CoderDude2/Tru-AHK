@@ -4,4 +4,6 @@
 SetWorkingDir A_ScriptDir
 
 #Include config.ahk
+#Include state.ahk
+#Include actions.ahk
 #Include triggers.ahk
