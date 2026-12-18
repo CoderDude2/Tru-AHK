@@ -17,3 +17,11 @@ f13::
 #SuspendExempt false
 
 #HotIf WinActive("ahk_exe esprit.exe")
+
+^f1::{
+    open_keymap()
+}
+
+^f2::{
+    open_changelog()
+}
