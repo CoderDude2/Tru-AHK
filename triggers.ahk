@@ -2,11 +2,14 @@
 
 #SuspendExempt true
 
+; G1
 f13::
 ^.::{
     Reload
 }
 
+; Ctrl + G1
+^f13::
 ^+,::{
     Suspend
 }
