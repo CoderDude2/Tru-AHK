@@ -10,8 +10,10 @@ f13::
 
 ; Ctrl + G1
 ^f13::
-^+,::{
+^+.::{
     Suspend
 }
 
 #SuspendExempt false
+
+#HotIf WinActive("ahk_exe esprit.exe")
