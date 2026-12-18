@@ -7,3 +7,28 @@ open_keymap(){
 open_changelog(){
     Run RESOURCES_FOLDER "\changelog.html"
 }
+
+; View Functions
+view1(){
+
+}
+
+view2(){
+
+}
+
+view3(){
+
+}
+
+view4(){
+
+}
+
+face_view(){
+
+}
+
+rear_view(){
+
+}
