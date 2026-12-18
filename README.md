@@ -1,4 +1,4 @@
-# Tru-AHK
+# Tru-AHK v2.0
 A set of useful automation scripts for Esprit
 
 Must have AutoHotkey v2.0 installed.
