@@ -9,19 +9,19 @@ open_changelog(){
 }
 
 ; View Functions
-view1(){
+view1(use_starting_angle := false){
 
 }
 
-view2(){
+view2(use_starting_angle := false){
 
 }
 
-view3(){
+view3(use_starting_angle := false){
 
 }
 
-view4(){
+view4(use_starting_angle := false){
 
 }
 
