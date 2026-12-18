@@ -3,6 +3,8 @@
 
 SetDefaultMouseSpeed(0)
 
+is_processing_map := Map()
+
 #Include Lib\views.ahk
 #Include Lib\util.ahk
 #Include Lib\nav.ahk

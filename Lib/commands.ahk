@@ -232,11 +232,15 @@ set_bounding_points(){
 }
 
 go_to_next_esprit(current_esp_id){
+    global is_processing_map
     esprit_ids := Map()
     static active_index := 1
     active_id := current_esp_id
 
     for this_id in WinGetList("ESPRIT - ") {
+        if is_processing_map.Has(this_id) and is_processing_map[this_id] == true{
+            continue
+        }
         esprit_ids[this_id] := this_id 
     }
 

@@ -3,12 +3,34 @@
 #WinActivateForce
 DetectHiddenWindows true
 
+is_processing_map := Map()
+StartProcessingMsg := DllCall("RegisterWindowMessageW", "Str", "START_PROCESSING")
+DoneProcessingMsg := DllCall("RegisterWindowMessageW", "Str", "DONE_PROCESSING")
+
+OnStartProcessing(wParam, lParam, msg, hwnd){
+    Critical
+    Sleep(200)
+    is_processing_map[wParam] := true
+}
+
+OnDoneProcessing(wParam, lParam, msg, hwnd){
+    Critical
+    Sleep(200)
+    is_processing_map[wParam] := false 
+}
+
+OnMessage(StartProcessingMsg, OnStartProcessing)
+OnMessage(DoneProcessingMsg, OnDoneProcessing)
+
 go_to_next_esprit(current_esp_id){
     esprit_ids := Map()
     static active_index := 1
     active_id := current_esp_id
 
     for this_id in WinGetList("ESPRIT - ") {
+        if is_processing_map.Has(this_id) and is_processing_map[this_id] == true{
+            continue
+        }
         esprit_ids[this_id] := this_id 
     }
 

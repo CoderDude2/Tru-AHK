@@ -13,6 +13,9 @@ SetControlDelay -1
 
 SetWorkingDir A_ScriptDir
 
+is_processing_map := Map()
+go_to_first_ready_file := false
+
 #Include %A_ScriptDir%\Lib\Const_Treeview.ahk
 #Include %A_ScriptDir%\Lib\Const_Process.ahk
 #Include %A_ScriptDir%\Lib\Const_Memory.ahk
@@ -67,6 +70,48 @@ RunStep4Msg := DllCall("RegisterWindowMessageW", "Str", "RunStep4Msg")
 
 file_map := {data:loads_completed_files()}
 ObjRegisterActive(file_map, "{EB5BAF88-E58D-48F9-AE79-56392D4C7AF6}")
+
+
+StartProcessingMsg := DllCall("RegisterWindowMessageW", "Str", "START_PROCESSING")
+DoneProcessingMsg := DllCall("RegisterWindowMessageW", "Str", "DONE_PROCESSING")
+
+OnStartProcessing(wParam, lParam, msg, hwnd){
+    Critical
+    Sleep(200)
+    is_processing_map[wParam] := true
+}
+showFadingMessage(msg) {
+    fadingGui := Gui()
+    fadingGui.Opt("+AlwaysOnTop -Caption +ToolWindow")
+    fadingGui.BackColor := "000000"
+    fadingGui.SetFont("s24")
+    CoordText := fadingGui.Add("Text", "cLime", msg)
+    WinSetTransColor(" 255", fadingGui)
+    CoordText.Value := msg
+    fadingGui.Show("x20 y20 NoActivate")
+    Sleep(500)
+    val := 255
+    while val != 0{
+        WinSetTransColor(" " val, fadingGui)
+        val -= 5
+        Sleep(20)
+    }
+    fadingGui.Destroy()
+}
+OnDoneProcessing(wParam, lParam, msg, hwnd){
+    Critical
+    Sleep(200)
+    is_processing_map[wParam] := false 
+
+    if go_to_first_ready_file {
+        WinActivate("ahk_id" wParam)
+        global go_to_first_ready_file := false
+        showFadingMessage("Ready!")
+    }
+}
+
+OnMessage(StartProcessingMsg, OnStartProcessing)
+OnMessage(DoneProcessingMsg, OnDoneProcessing)
 
 spaceAsConfirmMap := Map()
 prev_angle := Map()
@@ -345,6 +390,7 @@ f16::{
 ^f16::{
     ; DetectHiddenWindows True
     global new_file_ready
+    ; global go_to_first_ready_file := true
     for id in WinGetList("ESPRIT - "){
         if not new_file_ready.Has(id){
             if WinGetTitle("ahk_id" id) == "ESPRIT - [ESPRIT1]"{
@@ -359,16 +405,26 @@ f16::{
         }
 
         Sleep(250)
+        
         selected_file := get_next_file()
         If selected_file == "" {
             pid := WinGetPID("ahk_id " id)
-            
+            for k,v in is_processing_map{
+                if v == false {
+                    if new_file_ready.Has(k) and new_file_ready[k] == false {
+                        id_to_switch_to := k
+                    }
+                    break
+                }
+            }   
             ; Force kill the process using the command prompt (hidden window)
+            go_to_next_esprit(id)
             RunWait(A_ComSpec " /c taskkill /F /PID " pid,, "Hide")
             continue
         }
 
         if not (get_case_type(selected_file) == "AOT" or get_case_type(selected_file) == "TLOC"){
+            go_to_next_esprit(id)
             PostMessage(LoadSTLMsg, id, , , 0xFFFF)
             new_file_ready[id] := false
             continue 
@@ -379,25 +435,6 @@ f16::{
         Run("esp.ahk " id " manual " '"' selected_file '"')
         new_file_ready[id] := false
     }
-    ; DetectHiddenWindows false 
-    ; for id in WinGetList("ESPRIT - "){
-    ;     selected_file := get_next_file()
-
-    ;     If selected_file == "" {
-    ;         RunWait('py -3 "C:\Users\TruUser\Desktop\Scripts\file_manager.py"')
-    ;         Sleep(500)
-    ;         selected_file := get_next_file()
-    ;     }
-
-    ;     if not (get_case_type(selected_file) == "AOT" or get_case_type(selected_file) == "TLOC"){
-    ;         PostMessage(LoadSTLMsg, id, , , 0xFFFF)
-    ;         continue 
-    ;     }
-
-    ;     mark_file_as_completed(selected_file)
-
-    ;     Run("esp.ahk " id " manual " '"' selected_file '"')
-    ; }
 }
 
 ~^o::{
@@ -444,7 +481,7 @@ l::{
     ; send_WM_COPYDATA("SET_CROSSBALL_BOTTOM_Z_LIMIT:" 2 " " bottom_z_limit, "ESPRIT - ")
     ; send_WM_COPYDATA("SET_CROSSBALL_BOTTOM_Z_LIMIT:" 3 " " bottom_z_limit, "ESPRIT - ")
     ; send_WM_COPYDATA("SET_CROSSBALL_BOTTOM_Z_LIMIT:" 4 " " bottom_z_limit, "ESPRIT - ")
-    send_WM_COPYDATA_dev("CREATE_CUT_OUTLINE", "ESPRIT - ")
+    send_WM_COPYDATA_dev("TEXT_TEST", "ESPRIT - ")
 }
 
 k::{
@@ -452,6 +489,10 @@ k::{
     send_WM_COPYDATA_dev("ROUGHS", "ESPRIT - ")
     ; send_WM_COPYDATA_dev("SPLIT_WINDOWS", "ESPRIT - ")
     ; command_prompt := WinExistTitleWithPID(get_active_esprit_info().esp_pid, "Reference Element")
+}
+
+^3::{
+	PostMessage 0x111, 3559 , , , "ESPRIT - " 
 }
 
 +k::{
@@ -694,6 +735,8 @@ Space::{
 }
 
 f14::{
+
+    send_WM_COPYDATA("ENABLE_LAYER:STL", "ESPRIT - ")
     solid_view()
 }
 
@@ -740,6 +783,7 @@ XButton1::{
 }
 
 +XButton2::{
+    global curve_tool_active := true
     PostMessage 0x111, 3141 , , , get_active_esprit_info().title 
 }
 
@@ -762,7 +806,12 @@ XButton1::{
 }
 
 +LButton::{
-    ControlChooseString("Geometry", "ComboBox4", "ESPRIT - ")
+    ly := ControlGetText("ComboBox2", "ESPRIT - ")
+    if InStr(ly, "TEXT") {
+        ControlChooseString("Features", "ComboBox4", "ESPRIT - ")
+    } else {
+        ControlChooseString("Geometry", "ComboBox4", "ESPRIT - ")
+    }
     Sleep(50)
     Send("{Shift down}{LButton}{Shift Up}")
     Sleep(50)
@@ -774,6 +823,7 @@ XButton1::{
 }
 
 ^e::{
+    send_WM_COPYDATA_dev("STOP_SEGMENT", "ESPRIT - ")
     extrude_tool()
 }
 
@@ -782,6 +832,15 @@ XButton1::{
 }
 
 g::{ 
+    ControlChooseString("All", "ComboBox4", "ESPRIT - ")
+    global isDrawing := false
+    global first_seg := false
+    esp_info := get_active_esprit_info()
+    global curve_tool_active
+    if curve_tool_active {
+        PostMessage 0x111, 3055 , , , esp_info.title 
+        Sleep(100)
+    }
     if not WinActive("Extrude Boss/Cut"){
         double_sided_border()
     } else {
@@ -923,6 +982,7 @@ e::{
     ; draw_straight_border()
 }
 
+curve_tool_active := false
 ; ===== Auto-Complete Margins =====
 ~Escape::{
     esp_info := get_active_esprit_info()
@@ -932,6 +992,7 @@ e::{
     global first_seg
     global lastMousePosX
     global lastMousePosY
+    global curve_tool_active := false
 
     isDrawing := false
     first_seg := false
@@ -985,7 +1046,6 @@ CapsLock::{
 }
 
 path_tool := false
-+CapsLock::
 XButton2::{
     global path_tool
     path_tool := true
@@ -1238,7 +1298,7 @@ w::{
         step_5_margin := 1
         ; send_WM_COPYDATA("DISABLE_LAYER:기본값", "ESPRIT - ")
     }
-    send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
+    ; send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
 }
 
 !Numpad9::{
@@ -1261,7 +1321,7 @@ w::{
         step_5_margin := 2
         ; send_WM_COPYDATA("DISABLE_LAYER:기본값", "ESPRIT - ")
     }
-    send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
+    ; send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
 }
 
 !Numpad1::{
@@ -1284,7 +1344,7 @@ w::{
         step_5_margin := 3
         ; send_WM_COPYDATA("DISABLE_LAYER:기본값", "ESPRIT - ")
     }
-    send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
+    ; send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
 }
 
 !Numpad3::{
@@ -1307,7 +1367,7 @@ w::{
         step_5_margin := 4
         ; send_WM_COPYDATA("DISABLE_LAYER:기본값", "ESPRIT - ")
     }
-    send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
+    ; send_WM_COPYDATA_dev("ZOOM_OUT", "ESPRIT - ")
 }
 
 !Numpad0::{
@@ -1558,7 +1618,7 @@ face_map := Map()
     info := get_active_esprit_info()
 
     if not face_map.Has(info.title info.esp_id){
-        face_map.Set(info.title info.esp_id, false)
+        face_map.Set(info.title info.esp_id, true)
     }
     ; step_3_tab3()
     send_WM_COPYDATA("LAYER13_LIMITATION", "ESPRIT - ")
@@ -1681,12 +1741,7 @@ face_map := Map()
     if rotate_id{
         WinHide("ahk_id" rotate_id)
     }
-    ExecuteMacroButtonCommand(6, get_active_esprit_info().esp_id)
-    WinWaitActive("Engraving Program Number Text")
-    CoordMode("Mouse", "Screen")
-    click_and_return(106, 126)
-    WinWaitActive("esprit", "OK")
-    WinClose("esprit", "OK")
+    send_WM_COPYDATA_dev("TEXT_TEST", "ESPRIT - ")
     send_WM_COPYDATA_dev("SET_BASE_DEGREE:DEG" get_angle_deg("ahk_id" esp_info.esp_id), esp_info.title)
     text_views[esp_info.title] := get_current_angle("ahk_id" esp_info.esp_id)
 }
