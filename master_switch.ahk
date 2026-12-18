@@ -1052,6 +1052,21 @@ XButton2::{
     PostMessage 0x111, 3057, , , "ESPRIT"
 }
 
+create_text(){
+    global text_views
+    esp_info := get_active_esprit_info()
+    rotate_id := WinExistTitleWithPID(esp_info.esp_pid, "Rotate STL")
+    if rotate_id{
+        WinHide("ahk_id" rotate_id)
+    }
+    send_WM_COPYDATA_dev("TEXT_TEST", "ESPRIT - ")
+    send_WM_COPYDATA_dev("SET_BASE_DEGREE:DEG" get_angle_deg("ahk_id" esp_info.esp_id), esp_info.title)
+    text_views[esp_info.title] := get_current_angle("ahk_id" esp_info.esp_id)
+}
+
+MyMenu := Menu()
+MyMenu.Add("Create Text", (*) => create_text())
+
 RButton::{
     global path_tool
     global isDrawing
@@ -1066,7 +1081,8 @@ RButton::{
         isDrawing := false
         first_seg := false
     } else {
-        Send("{RButton}")
+        ; Send("{RButton}")
+        MyMenu.Show()
     }
 }
 
