@@ -7,3 +7,5 @@ SetWorkingDir A_ScriptDir
 #Include state.ahk
 #Include actions.ahk
 #Include triggers.ahk
+
+sync_app_state()

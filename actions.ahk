@@ -1,5 +1,12 @@
 #Requires AutoHotkey v2.0
 
+sync_app_state(){
+    hwnd := WinExist("ESPRIT - ")
+    app_state.hwnd := hwnd 
+    app_state.pid := hwnd ? WinGetPID(hwnd) : 0
+}
+
+; Documentation Functions
 open_keymap(){
     Run RESOURCES_FOLDER "\keymap.html"
 }
