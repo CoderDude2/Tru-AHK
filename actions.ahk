@@ -11,7 +11,7 @@ sync_app_state(){
         return
     }
 
-    for id in app_state.instances.Keys(){
+    for id in app_state.instances{
         if not WinExist("ahk_id " id) {
             app_state.instances.Delete(id)
         }
