@@ -1,13 +1,15 @@
 #Requires AutoHotkey v2.0
 
 sync_app_state(){
-    hwnd := WinActive("ahk_exe esprit.exe")
-    
-    if !hwnd {
+    instances := WinGetList("ESPRIT - ")
+
+    if instances.Length == 0 {
         return
     }
 
-    if hwnd = app_state.active_hwnd {
+    hwnd := instances[1] 
+    
+    if hwnd == app_state.active_hwnd {
         return
     }
 
@@ -28,7 +30,13 @@ sync_app_state(){
 }
 
 get_active_instance(){
-    hwnd := WinActive("ahk_exe esprit.exe")
+    instances := WinGetList("ESPRIT - ")
+
+    if instances.Length == 0 {
+        return ""
+    }
+
+    hwnd := instances[1] 
     if hwnd && app_state.instances.Has(hwnd) {
         return app_state.instances.Get(hwnd)
     }
@@ -71,3 +79,17 @@ rear_view(){
 }
 
 ; Tool Functions
+circle_tool(){
+    esp := get_active_instance()
+    PostMessage 0x111, 3005, , , "ahk_id" esp.hwnd
+}
+
+trim_tool(){
+    esp := get_active_instance()
+    PostMessage 0x111, 3033, , , "ahk_id" esp.hwnd
+}
+
+line_tool(){
+    esp := get_active_instance()
+    PostMessage 0x111, 3018, , , "ahk_id" esp.hwnd
+}

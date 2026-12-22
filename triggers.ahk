@@ -51,3 +51,15 @@ Space::Enter
 w::Delete
 
 ; Tool Controls
++c::{
+    circle_tool()
+}
+
+!x::
+XButton1::{
+    trim_tool()
+}
+
+CapsLock::{
+    line_tool()
+}
