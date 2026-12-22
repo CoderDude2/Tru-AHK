@@ -6,3 +6,4 @@ SetDefaultMouseSpeed 0
 RESOURCES_FOLDER := A_ScriptDir "\resources"
 
 ; WINDOW MESSAGES
+LoadSTLMsg := DllCall("RegisterWindowMessageW", "Str", "LOAD_STL")

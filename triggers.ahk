@@ -27,9 +27,14 @@ f13::
     open_changelog()
 }
 
+; File Loading
+
+f16::{
+    esp := get_active_instance()
+    PostMessage(LoadSTLMsg, esp.hwnd, , , 0xFFFF)
+}
 
 ; View Controls
-
 a::view1()
 ^a::view1(use_starting_angle := true)
 
