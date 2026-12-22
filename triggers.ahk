@@ -45,3 +45,9 @@ f::view4()
 c::face_view()
 
 v::rear_view()
+
+; Remappings
+Space::Enter
+w::Delete
+
+; Tool Controls
