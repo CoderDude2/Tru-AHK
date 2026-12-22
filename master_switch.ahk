@@ -349,13 +349,13 @@ f16::{
     selected_file := get_next_file()
 
     If selected_file == ""{
+        go_to_next_esprit(esp_info.esp_id)
         RunWait('py -3 "C:\Users\TruUser\Desktop\Scripts\file_manager.py"')
         Sleep(500)
         selected_file := get_next_file()
     }
 
     if not (get_case_type(selected_file) == "AOT" or get_case_type(selected_file) == "TLOC"){
-        go_to_next_esprit(esp_info.esp_id)
         PostMessage(LoadSTLMsg, esp_info.esp_id, , , 0xFFFF)
         new_file_ready[esp_info.esp_id] := false
         return
