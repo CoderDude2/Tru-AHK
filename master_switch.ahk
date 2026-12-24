@@ -196,10 +196,9 @@ process_f9_file_queue(){
         f9_object := f9_queue.Pop()
         Sleep(100)
         generate_nc("ahk_id" f9_object.esp_id)
-        nc_id := WinWait("ESPRIT NC Editor", f9_object.case_id ".prg")
+        nc_id := WinWaitTitleWithPID(f9_object.esp_pid, "esprit", "Error in running editor")
         WinClose("ahk_id" nc_id)
-        send_WM_COPYDATA("SIMULATE_BACK", "ahk_id" f9_object.esp_id)
-        WatchForClose("ahk_id" nc_id, (*) => save_file("ahk_id" f9_object.esp_id))
+        WatchForClose("ahk_id" nc_id, (*) => (save_file("ahk_id" f9_object.esp_id), PostMessage(DoneProcessingMsg, f9_object.esp_id, , , 0xFFFF), send_WM_COPYDATA("SIMULATE_BACK", "ahk_id" f9_object.esp_id)))
     }
 }
 
@@ -343,21 +342,30 @@ f16::{
 
     global new_file_ready
     if not new_file_ready.Has(esp_info.esp_id){
-        new_file_ready[esp_info.esp_id] := false
+        if InStr(esp_info.title, "ESPRIT - [ESPRIT") {
+            new_file_ready[esp_info.esp_id] := true
+            PostMessage(DoneProcessingMsg, esp_info.esp_id, , , 0xFFFF)
+        } else {
+            new_file_ready[esp_info.esp_id] := false
+        }
     }
 
     selected_file := get_next_file()
 
     If selected_file == ""{
-        go_to_next_esprit(esp_info.esp_id)
-        RunWait('py -3 "C:\Users\TruUser\Desktop\Scripts\file_manager.py"')
+        RunWait('py -3 "C:\Users\TruUser\Desktop\Scripts\file_manager.py"',,"Hide")
         Sleep(500)
         selected_file := get_next_file()
+    }
+
+    if selected_file != ""{
+        go_to_next_esprit(esp_info.esp_id)
     }
 
     if not (get_case_type(selected_file) == "AOT" or get_case_type(selected_file) == "TLOC"){
         PostMessage(LoadSTLMsg, esp_info.esp_id, , , 0xFFFF)
         new_file_ready[esp_info.esp_id] := false
+        RunWait('py -3 "C:\Users\TruUser\Desktop\Scripts\file_manager.py"',,"Hide")
         return
     }
 
@@ -365,6 +373,7 @@ f16::{
 
     Run("esp.ahk " esp_info.esp_pid " manual " '"' selected_file '"')
     new_file_ready[esp_info.esp_id] := false
+    RunWait('py -3 "C:\Users\TruUser\Desktop\Scripts\file_manager.py"',,"Hide")
 }
 
 +f16::{
@@ -556,6 +565,7 @@ f9::{
     newF9QueueObject.case_id := case_id
     
     new_file_ready[esp_info.esp_id] := false
+    PostMessage(StartProcessingMsg, esp_info.esp_id, , , 0xFFFF)
     go_to_next_esprit(esp_info.esp_id)
     f9_queue.InsertAt(1, newF9QueueObject)
 }
