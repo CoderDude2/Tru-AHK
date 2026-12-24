@@ -16,6 +16,11 @@ f13::
 
 #SuspendExempt false
 
+f12::{
+    esp := get_active_instance()
+    force_close_esprit_instance(esp)
+}
+
 ; G5 Key
 f17::{
     open_new_esprit_instance()

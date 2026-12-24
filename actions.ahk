@@ -29,10 +29,6 @@ sync_app_state(){
     app_state.active_hwnd := hwnd
 }
 
-open_new_esprit_instance(){
-    Run(ESPRIT_EXE)
-}
-
 get_active_instance(){
     sync_app_state()
     instances := WinGetList("ESPRIT - ")
@@ -47,6 +43,16 @@ get_active_instance(){
     }
 
     return ""
+}
+
+open_new_esprit_instance(){
+    Run(ESPRIT_EXE)
+}
+
+force_close_esprit_instance(espInstance){
+    if espInstance {
+        ProcessClose(espInstance.pid)
+    } 
 }
 
 ; Documentation Functions
