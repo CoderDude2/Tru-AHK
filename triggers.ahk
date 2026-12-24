@@ -45,6 +45,17 @@ f16::{
     PostMessage(LoadSTLMsg, esp.hwnd, , , 0xFFFF)
 }
 
++f16::{
+    esp := get_active_instance()
+    selected_file := FileSelect(, STL_PATH)
+
+    if selected_file == "" {
+        return
+    }
+
+    send_WM_COPYDATA("LOAD_STL_MANUAL:" selected_file, "ESPRIT - ")
+}
+
 ; View Controls
 a::view1()
 ^a::view1(use_starting_angle := true)

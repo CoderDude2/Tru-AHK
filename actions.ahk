@@ -45,6 +45,28 @@ get_active_instance(){
     return ""
 }
 
+send_WM_COPYDATA(StringToSend, TargetTitle){
+    CopyDataStruct := Buffer(3 * A_PtrSize)
+    SizeInBytes := (StrLen(StringToSend) + 1) * 2
+    NumPut("ptr", 1, CopyDataStruct, 0)
+    NumPut("ptr", SizeInBytes, CopyDataStruct, A_PtrSize)
+    NumPut("ptr", StrPtr(StringToSend), CopyDataStruct, A_PtrSize * 2)
+
+    Prev_DetectHiddenWindows := A_DetectHiddenWindows
+    Prev_TitleMatchMode := A_TitleMatchMode
+    DetectHiddenWindows True
+    SetTitleMatchMode 2
+
+    TimeOutTime := 20000
+
+    RetValue := SendMessage(WM_COPYDATA, 0, CopyDataStruct.Ptr, , "HiddenWindow" WinGetID(TargetTitle),,,,TimeOutTime)
+
+    DetectHiddenWindows Prev_DetectHiddenWindows
+    SetTitleMatchMode Prev_TitleMatchMode
+
+    return RetValue
+}
+
 open_new_esprit_instance(){
     Run(ESPRIT_EXE)
 }
