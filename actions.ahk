@@ -29,7 +29,12 @@ sync_app_state(){
     app_state.active_hwnd := hwnd
 }
 
+open_new_esprit_instance(){
+    Run(ESPRIT_EXE)
+}
+
 get_active_instance(){
+    sync_app_state()
     instances := WinGetList("ESPRIT - ")
 
     if instances.Length == 0 {

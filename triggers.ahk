@@ -16,6 +16,11 @@ f13::
 
 #SuspendExempt false
 
+; G5 Key
+f17::{
+    open_new_esprit_instance()
+}
+
 #HotIf WinActive("ahk_exe esprit.exe")
 
 ; Documentation Keys
@@ -29,6 +34,7 @@ f13::
 
 ; File Loading
 
+; G4 Key
 f16::{
     esp := get_active_instance()
     PostMessage(LoadSTLMsg, esp.hwnd, , , 0xFFFF)
