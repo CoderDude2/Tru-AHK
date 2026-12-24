@@ -114,15 +114,15 @@ rear_view(){
 ; Tool Functions
 circle_tool(){
     esp := get_active_instance()
-    PostMessage 0x111, 3005, , , "ahk_id" esp.hwnd
+    PostMessage WM_COMMAND, 3005, , , "ahk_id" esp.hwnd
 }
 
 trim_tool(){
     esp := get_active_instance()
-    PostMessage 0x111, 3033, , , "ahk_id" esp.hwnd
+    PostMessage WM_COMMAND, 3033, , , "ahk_id" esp.hwnd
 }
 
 line_tool(){
     esp := get_active_instance()
-    PostMessage 0x111, 3018, , , "ahk_id" esp.hwnd
+    PostMessage WM_COMMAND, 3018, , , "ahk_id" esp.hwnd
 }
