@@ -111,7 +111,7 @@ rear_view(){
 
 }
 
-; Tool Functions
+; Esprit Toolbar Functions
 circle_tool(){
     esp := get_active_instance()
     PostMessage WM_COMMAND, 3005, , , "ahk_id" esp.hwnd
@@ -125,4 +125,14 @@ trim_tool(){
 line_tool(){
     esp := get_active_instance()
     PostMessage WM_COMMAND, 3018, , , "ahk_id" esp.hwnd
+}
+
+solid_view(){
+    esp := get_active_instance()
+    PostMessage WM_COMMAND, 6135, , , "ahk_id" esp.hwnd 
+}
+
+wireframe_view(){
+    esp := get_active_instance()
+    PostMessage WM_COMMAND, 6130, , , "ahk_id" esp.hwnd 
 }

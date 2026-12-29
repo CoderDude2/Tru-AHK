@@ -28,6 +28,10 @@ f17::{
 
 #HotIf WinActive("ahk_exe esprit.exe")
 
+; Remappings
+Space::Enter
+w::Delete
+
 ; Documentation Keys
 ^f1::{
     open_keymap()
@@ -73,9 +77,14 @@ c::face_view()
 
 v::rear_view()
 
-; Remappings
-Space::Enter
-w::Delete
+; G2 Key
+f14::{
+    solid_view()
+}
+
+`::{
+    wireframe_view()
+}
 
 ; Tool Controls
 +c::{
