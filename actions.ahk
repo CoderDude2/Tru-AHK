@@ -88,7 +88,6 @@ open_changelog(){
 
 ; View Functions
 view1(use_starting_angle := false){
-
 }
 
 view2(use_starting_angle := false){
@@ -135,4 +134,9 @@ solid_view(){
 wireframe_view(){
     esp := get_active_instance()
     PostMessage WM_COMMAND, 6130, , , "ahk_id" esp.hwnd 
+}
+
+toggle_simulation(){
+    esp := get_active_instance()
+    PostMessage WM_COMMAND, 6268, , , "ahk_id" esp.hwnd  
 }

@@ -62,16 +62,16 @@ f16::{
 
 ; View Controls
 a::view1()
-^a::view1(use_starting_angle := true)
++!a::view1(use_starting_angle := true)
 
 s::view2()
-^s::view2(use_starting_angle := true)
++!s::view2(use_starting_angle := true)
 
 d::view3()
-^d::view3(use_starting_angle := true)
++!d::view3(use_starting_angle := true)
 
 f::view4()
-^f::view4(use_starting_angle := true)
++!f::view4(use_starting_angle := true)
 
 c::face_view()
 
@@ -84,6 +84,11 @@ f14::{
 
 `::{
     wireframe_view()
+}
+
+; Simulation Controls
++Space::{
+    toggle_simulation()
 }
 
 ; Tool Controls
