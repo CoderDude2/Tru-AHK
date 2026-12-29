@@ -104,3 +104,12 @@ XButton1::{
 CapsLock::{
     line_tool()
 }
+
+; Path Controls
++q::{
+    generate_path()
+}
+
++w::{
+    swap_path()
+}

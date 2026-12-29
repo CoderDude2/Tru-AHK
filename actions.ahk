@@ -140,3 +140,13 @@ toggle_simulation(){
     esp := get_active_instance()
     PostMessage WM_COMMAND, 6268, , , "ahk_id" esp.hwnd  
 }
+
+generate_path(){
+    esp := get_active_instance()
+    PostMessage WM_COMMAND, 3054, , , "ahk_id" esp.hwnd
+}
+
+swap_path(){
+    esp := get_active_instance()
+    PostMessage WM_COMMAND, 3145, , , "ahk_id" esp.hwnd
+}
